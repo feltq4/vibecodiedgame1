@@ -1,0 +1,12 @@
+{
+  "appId": "com.skybound.archipelago",
+  "appName": "SKYBOUND",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0c4a6e",
+    "allowMixedContent": false
+  }
+}

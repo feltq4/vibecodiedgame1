@@ -1,0 +1,72 @@
+name: Build Downloadable APK & Web Bundle
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm install
+          npm run build
+          mkdir -p release-files
+          (cd dist && zip -r ../release-files/SKYBOUND-Web.zip .)
+
+      - name: Build Android APK with Capacitor
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-files/SKYBOUND-Android.apk
+
+      - name: Upload downloadable artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: skybound-downloads
+          path: release-files/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: SKYBOUND v1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Automated build of **SKYBOUND**.
+            - **SKYBOUND-Android.apk**: Direct installable Android APK.
+            - **SKYBOUND-Web.zip**: Standalone offline-ready web bundle.
+          files: |
+            release-files/SKYBOUND-Android.apk
+            release-files/SKYBOUND-Web.zip

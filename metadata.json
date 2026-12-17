@@ -1,0 +1,6 @@
+{
+  "name": "SKYBOUND",
+  "description": "A relaxing stylized low-poly 3D floating island exploration, resource gathering, and world-building game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
